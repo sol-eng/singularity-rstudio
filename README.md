@@ -180,7 +180,24 @@ Also make sure you set the 'SLURM_VERSION' variable to the same version  than yo
 
 If you intend to submit jobs from within the Singularity Container, please make sure to point the environment variable `SLURM_CONF` to the location of `slurm.conf` on the HPC cluster in `launcher-env`. For AWS ParallelCluster one would set `SLURM_CONF=/opt/slurm/etc/slurm.conf`. 
 
-For the RHEL 8 and 9 images - you will find a script `rhn.sh` in the `scripts` subfolder - please put your RHN credentials there so the docker build process can make use of the RHEL packages. While the containers are bootstrapped from the free UBI images, some packages are not available in the UBI repo and hence a registration against Red Hat Network is necessary. 
+For the RHEL 8 and 9 images - you will find a script `rhn.sh` in the shared [`data/scripts`](data/scripts) folder - please put your RHN credentials there so the docker build process can make use of the RHEL packages. While the containers are bootstrapped from the free UBI images, some packages are not available in the UBI repo and hence a registration against Red Hat Network is necessary. 
+
+## content-base
+
+[`data/content-base`](data/content-base) provides the same set of container recipes (one folder per distribution, each with a `Dockerfile` and a `content-base.sdef`) as `r-session-complete`, with the same R, Python, Quarto, TeX Live, Posit Professional Drivers and Slurm installation. The only difference is that the Posit Workbench session components (`install-session-components.sh`) are **not** installed, so the `PWB_VERSION` parameter does not exist in [`data/content-base/build.env`](data/content-base/build.env). The system libraries that the session components depend on are still installed.
+
+Both flavors share the install scripts in [`data/scripts`](data/scripts). Build content-base the same way as r-session-complete, e.g.
+
+```
+cd data/content-base/rockylinux9
+singularity build --build-arg-file ../build.env container.sif content-base.sdef
+```
+
+With Docker, the build context is the `data` folder, so use the provided compose files, e.g.
+
+```
+LINUX_DISTRO=rockylinux9 docker compose -f data/content-base/docker-compose.yml build
+```
 
 ## Dockerfiles
 

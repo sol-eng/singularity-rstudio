@@ -3,8 +3,8 @@ version: "3.2"
 services:
   r-session-complete-hpc: 
     build:
-      context: .
-      dockerfile: ${LINUX_DISTRO:-rockylinux9}/Dockerfile
+      context: ..
+      dockerfile: r-session-complete/${LINUX_DISTRO:-rockylinux9}/Dockerfile
       args: 
         - PRO_DRIVERS_VERSION=${PRO_DRIVERS_VERSION:-2026.04.0}
         - QUARTO_VERSION=${QUARTO_VERSION:-1.9.38}
