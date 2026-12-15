@@ -5,6 +5,10 @@ inputs:
   linux_distro:
     description: Linux distro (e.g. focal)
     required: true
+  flavor:
+    description: Image flavor, i.e. the folder below data/ to build (r-session-complete or content-base)
+    required: false
+    default: r-session-complete
   rh_user_name:
     description: Red Hat username for RHEL subscriptions
     required: false
@@ -50,16 +54,23 @@ runs:
         aws-region: ${{ inputs.aws_region }}
 
     - name: Derive container image name from build.env
+      env:
+        flavor: ${{ inputs.flavor }}
       shell: bash
       run: |
-        PWB_VERSION=$( grep PWB_VERSION data/r-session-complete/build.env| cut -d "=" -f 2 )
-        SLURM_VERSION=$( grep SLURM_VERSION data/r-session-complete/build.env| cut -d "=" -f 2)
-        echo "IMAGE_NAME=session-pwb_${PWB_VERSION}-slurm_${SLURM_VERSION}-${{ inputs.linux_distro }}.sif" >> $GITHUB_ENV
+        SLURM_VERSION=$( grep SLURM_VERSION data/${flavor}/build.env | cut -d "=" -f 2)
+        if [ "$flavor" = "r-session-complete" ]; then
+          PWB_VERSION=$( grep PWB_VERSION data/${flavor}/build.env | cut -d "=" -f 2 )
+          echo "IMAGE_NAME=session-pwb_${PWB_VERSION}-slurm_${SLURM_VERSION}-${{ inputs.linux_distro }}.sif" >> $GITHUB_ENV
+        else
+          echo "IMAGE_NAME=${flavor}-slurm_${SLURM_VERSION}-${{ inputs.linux_distro }}.sif" >> $GITHUB_ENV
+        fi
 
     - name: Check S3 for cached image
       if: ${{ inputs.s3_bucket != '' }}
       env:
         linux_distro: ${{ inputs.linux_distro }}
+        flavor: ${{ inputs.flavor }}
       shell: bash
       run: |
         if aws s3 ls "s3://${{ inputs.s3_bucket }}/${IMAGE_NAME}" 2>/dev/null; then
@@ -70,20 +81,21 @@ runs:
           echo "CACHE_HIT=false" >> $GITHUB_ENV
         fi
 
-    - name: Build r-session-complete
+    - name: Build ${{ inputs.flavor }}
       if: env.CACHE_HIT != 'true'
       env:
         linux_distro: ${{ inputs.linux_distro }}
+        flavor: ${{ inputs.flavor }}
         RH_USER_NAME: ${{ inputs.rh_user_name }}
         RH_USER_PASS: ${{ inputs.rh_user_pass }}
       shell: bash
       run: |
-        cd data/r-session-complete/$linux_distro && \
+        cd data/${flavor}/$linux_distro && \
         echo "Building container" ; \
         if [ ! -z "$RH_USER_PASS" ]; then \
-          sed -i "s|\$RH_USER_NAME|$RH_USER_NAME|g; s|\$RH_USER_PASS|$RH_USER_PASS|g" ../scripts/rhn.sh; \
+          sed -i "s|\$RH_USER_NAME|$RH_USER_NAME|g; s|\$RH_USER_PASS|$RH_USER_PASS|g" ../../scripts/rhn.sh; \
         fi && \
-        singularity build --force --build-arg-file ../build.env container.sif r-session-complete.sdef
+        singularity build --force --build-arg-file ../build.env container.sif ${flavor}.sdef
 
     - name: Refresh AWS credentials for upload
       if: ${{ inputs.s3_bucket != '' && env.CACHE_HIT != 'true' }}
@@ -96,27 +108,30 @@ runs:
       if: ${{ inputs.s3_bucket != '' && env.CACHE_HIT != 'true' }}
       env:
         linux_distro: ${{ inputs.linux_distro }}
+        flavor: ${{ inputs.flavor }}
       shell: bash
       run: |
         echo "Uploading ${IMAGE_NAME} to S3"
-        aws s3 cp data/r-session-complete/$linux_distro/container.sif "s3://${{ inputs.s3_bucket }}/${IMAGE_NAME}"
+        aws s3 cp data/${flavor}/$linux_distro/container.sif "s3://${{ inputs.s3_bucket }}/${IMAGE_NAME}"
 
     - name: Print OS Release file
       if: env.CACHE_HIT != 'true'
       env:
         linux_distro: ${{ inputs.linux_distro }}
+        flavor: ${{ inputs.flavor }}
       shell: bash
       run: |
-        cd data/r-session-complete/$linux_distro && \
+        cd data/${flavor}/$linux_distro && \
         singularity run container.sif cat /etc/os-release
   
     - name: Test R versions sessionInfo() output
       if: env.CACHE_HIT != 'true'
       env:
         linux_distro: ${{ inputs.linux_distro }}
+        flavor: ${{ inputs.flavor }}
       shell: bash
       run: |
-        cd data/r-session-complete/$linux_distro && \
+        cd data/${flavor}/$linux_distro && \
         R_VERSIONS=`singularity run container.sif ls /opt/R` && \
         for R_VERSION in $R_VERSIONS; \
           do \
@@ -130,9 +145,10 @@ runs:
       if: env.CACHE_HIT != 'true'
       env:
         linux_distro: ${{ inputs.linux_distro }}
+        flavor: ${{ inputs.flavor }}
       shell: bash
       run: |
-        cd data/r-session-complete/$linux_distro && \
+        cd data/${flavor}/$linux_distro && \
         R_VERSIONS=`singularity run container.sif ls /opt/R` && \
         for R_VERSION in $R_VERSIONS; \
           do \
@@ -146,9 +162,10 @@ runs:
       if: env.CACHE_HIT != 'true'
       env:
         linux_distro: ${{ inputs.linux_distro }}
+        flavor: ${{ inputs.flavor }}
       shell: bash
       run: |
-        cd data/r-session-complete/$linux_distro && \
+        cd data/${flavor}/$linux_distro && \
         R_VERSIONS=`singularity run container.sif ls /opt/R` && \
         for R_VERSION in $R_VERSIONS; \
           do \
@@ -162,9 +179,10 @@ runs:
       if: env.CACHE_HIT != 'true'
       env:
         linux_distro: ${{ inputs.linux_distro }}
+        flavor: ${{ inputs.flavor }}
       shell: bash
       run: |
-        cd data/r-session-complete/$linux_distro && \
+        cd data/${flavor}/$linux_distro && \
         R_VERSIONS=`singularity run container.sif ls /opt/R` && \
         for R_VERSION in $R_VERSIONS; \
           do \
@@ -178,9 +196,10 @@ runs:
       if: env.CACHE_HIT != 'true'
       env:
         linux_distro: ${{ inputs.linux_distro }}
+        flavor: ${{ inputs.flavor }}
       shell: bash
       run: |
-        cd data/r-session-complete/$linux_distro && \
+        cd data/${flavor}/$linux_distro && \
         R_VERSIONS=`singularity run container.sif ls /opt/R` && \
         for R_VERSION in $R_VERSIONS; \
           do \
@@ -193,9 +212,10 @@ runs:
       if: env.CACHE_HIT != 'true'
       env:
         linux_distro: ${{ inputs.linux_distro }}
+        flavor: ${{ inputs.flavor }}
       shell: bash
       run: |
-        cd data/r-session-complete/$linux_distro && \
+        cd data/${flavor}/$linux_distro && \
         PYTHON_VERSIONS=`singularity run container.sif ls /opt/python` && \
         for PYTHON_VERSION in $PYTHON_VERSIONS; \
           do \
@@ -211,67 +231,74 @@ runs:
       if: env.CACHE_HIT != 'true'
       env:
         linux_distro: ${{ inputs.linux_distro }}
+        flavor: ${{ inputs.flavor }}
       shell: bash
       run: |
-        cd data/r-session-complete/$linux_distro && \
+        cd data/${flavor}/$linux_distro && \
         singularity run container.sif quarto -V
 
     - name: Test LaTeX presence
       if: env.CACHE_HIT != 'true'
       env:
         linux_distro: ${{ inputs.linux_distro }}
+        flavor: ${{ inputs.flavor }}
       shell: bash
       run: |
-        cd data/r-session-complete/$linux_distro && \
+        cd data/${flavor}/$linux_distro && \
         singularity run container.sif bash -c "source /etc/profile.d/texlive.sh && which latex"
 
     - name: Test LaTeX user-mode package install (framed)
       if: env.CACHE_HIT != 'true'
       env:
         linux_distro: ${{ inputs.linux_distro }}
+        flavor: ${{ inputs.flavor }}
       shell: bash
       run: |
-        cd data/r-session-complete/$linux_distro && \
+        cd data/${flavor}/$linux_distro && \
         singularity run container.sif bash -c \
           "source /etc/profile.d/texlive.sh && \
            tlmgr install framed && \
-           pdflatex -interaction=nonstopmode ../scripts/test-framed.tex && \
+           pdflatex -interaction=nonstopmode ../../scripts/test-framed.tex && \
            ls test-framed.pdf"
 
     - name: Test Session Components presence
-      if: env.CACHE_HIT != 'true'
+      if: env.CACHE_HIT != 'true' && inputs.flavor == 'r-session-complete'
       env:
         linux_distro: ${{ inputs.linux_distro }}
+        flavor: ${{ inputs.flavor }}
       shell: bash
       run: |
-        cd data/r-session-complete/$linux_distro && \
+        cd data/${flavor}/$linux_distro && \
         singularity run container.sif ls -l /usr/lib/rstudio-server
 
     - name: Test Pro Driver presence
       if: env.CACHE_HIT != 'true'
       env:
         linux_distro: ${{ inputs.linux_distro }}
+        flavor: ${{ inputs.flavor }}
       shell: bash
       run: |
-        cd data/r-session-complete/$linux_distro && \
+        cd data/${flavor}/$linux_distro && \
         singularity run container.sif ls -l /opt/rstudio-drivers   
 
     - name: Test SLURM
       if: env.CACHE_HIT != 'true'
       env:
         linux_distro: ${{ inputs.linux_distro }}
+        flavor: ${{ inputs.flavor }}
       shell: bash
       run: |
-        cd data/r-session-complete/$linux_distro && \
+        cd data/${flavor}/$linux_distro && \
         singularity run container.sif which sinfo
 
     - name: List Container size
       if: env.CACHE_HIT != 'true'
       env:
         linux_distro: ${{ inputs.linux_distro }}
+        flavor: ${{ inputs.flavor }}
       shell: bash
       run: |
-        cd data/r-session-complete/$linux_distro && \
+        cd data/${flavor}/$linux_distro && \
         ls -lh container.sif 
 
     - name: Refresh AWS credentials for cache invalidation
@@ -292,9 +319,10 @@ runs:
       if: env.CACHE_HIT != 'true'
       env:
         linux_distro: ${{ inputs.linux_distro }}
+        flavor: ${{ inputs.flavor }}
       shell: bash
       run: |
-        cd data/r-session-complete/$linux_distro && \
+        cd data/${flavor}/$linux_distro && \
         rm -rf ~/.apptainer && rm -f container.sif && \
         find /tmp/ -maxdepth 1 -not -user root | xargs rm -rf
 

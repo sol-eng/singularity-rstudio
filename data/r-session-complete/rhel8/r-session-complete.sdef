@@ -2,16 +2,16 @@ Bootstrap: docker
 From: redhat/ubi8:latest 
 
 %files
-    ../scripts/run.R /
-    ../scripts/bioc.txt /
-    ../scripts/r-packages.txt /
-    ../scripts/install-pro-driver.sh /
-    ../scripts/install-texlive.sh /
-    ../scripts/install-quarto.sh /
-    ../scripts/install-python.sh /
-    ../scripts/install-session-components.sh /
-    ../scripts/install-slurm.sh /
-    ../scripts/rhn.sh /
+    ../../scripts/run.R /
+    ../../scripts/bioc.txt /
+    ../../scripts/r-packages.txt /
+    ../../scripts/install-pro-driver.sh /
+    ../../scripts/install-texlive.sh /
+    ../../scripts/install-quarto.sh /
+    ../../scripts/install-python.sh /
+    ../../scripts/install-session-components.sh /
+    ../../scripts/install-slurm.sh /
+    ../../scripts/rhn.sh /
 
 %post -c /bin/bash
     # basic tools 
@@ -56,7 +56,7 @@ From: redhat/ubi8:latest
     # Install and configure new set of defined R versions
     for R_VERSION in {{ R_VERSION_LIST }}
     do
-    	yum install -y https://cdn.rstudio.com/r/centos-8/pkgs/R-${R_VERSION}-1-1.x86_64.rpm
+    	yum install -y https://cdn.rstudio.com/r/centos-8/pkgs/R-${R_VERSION}-1-1.x86_64.rpm || exit 1
 
         # Set up gcc toolset 15 for R only (optional)
         cat << EOF > /opt/R/${R_VERSION}/lib/R/etc/Renviron.site
@@ -107,7 +107,7 @@ EOF
         ln -s /opt/R/${R_VERSION}/bin/{R,Rscript} /usr/local/bin
         export CXXFLAGS="-g -O2 -fpermissive"
         export CFLAGS="-g -O2"
-        /opt/R/${R_VERSION}/bin/Rscript /run.R
+        /opt/R/${R_VERSION}/bin/Rscript /run.R || exit 1
         rm -f /usr/local/bin/{R,Rscript}
     done
     rm -f /run.R

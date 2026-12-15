@@ -1,0 +1,9 @@
+# Build context for r-session-complete and content-base is data/
+examples
+connect
+workbench
+3.8.5.lua
+scripts/quarto-book
+scripts/quarto-book.zip
+**/*.sif
+**/*.deb

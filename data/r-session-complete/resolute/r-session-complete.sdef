@@ -2,15 +2,15 @@ Bootstrap: docker
 From: ubuntu:resolute 
 
 %files
-    ../scripts/run.R /
-    ../scripts/bioc.txt /
-    ../scripts/r-packages.txt /
-    ../scripts/install-pro-driver.sh /
-    ../scripts/install-texlive.sh /
-    ../scripts/install-quarto.sh /
-    ../scripts/install-python.sh /
-    ../scripts/install-session-components.sh /
-    ../scripts/install-slurm.sh /
+    ../../scripts/run.R /
+    ../../scripts/bioc.txt /
+    ../../scripts/r-packages.txt /
+    ../../scripts/install-pro-driver.sh /
+    ../../scripts/install-texlive.sh /
+    ../../scripts/install-quarto.sh /
+    ../../scripts/install-python.sh /
+    ../../scripts/install-session-components.sh /
+    ../../scripts/install-slurm.sh /
 
 %post -c /bin/bash
    # Basic tools
@@ -55,7 +55,7 @@ From: ubuntu:resolute
     do
         curl -O https://cdn.rstudio.com/r/ubuntu-2604/pkgs/r-${R_VERSION}_1_amd64.deb && \
         DEBIAN_FRONTEND=noninteractive gdebi -n r-${R_VERSION}_1_amd64.deb && \
-        rm -f r-${R_VERSION}_1_amd64.deb
+        rm -f r-${R_VERSION}_1_amd64.deb || exit 1
 
         # Reconfigure R for Java (optional) 
         export JAVA_HOME=/usr/lib/jvm/java-25-openjdk-amd64
@@ -64,7 +64,7 @@ From: ubuntu:resolute
 
         # Need to make sure R is in PATH so that pak can run R as a subprocess
 
-        PATH=/opt/R/${R_VERSION}/bin:$PATH /opt/R/${R_VERSION}/bin/Rscript /run.R
+        PATH=/opt/R/${R_VERSION}/bin:$PATH /opt/R/${R_VERSION}/bin/Rscript /run.R || exit 1
     done
     rm -f /run.R
 

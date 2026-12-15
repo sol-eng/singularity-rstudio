@@ -12,6 +12,10 @@ name: Regression Testing
 jobs:
   build-jammy:
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        flavor: [r-session-complete, content-base]
     permissions:
       contents: write
       id-token: write
@@ -27,11 +31,16 @@ jobs:
         uses: ./.github/actions/singularity
         with:
           linux_distro: "jammy"
+          flavor: ${{ matrix.flavor }}
           s3_bucket: ${{ secrets.AWS_S3_BUCKET }}
           aws_role_arn: ${{ secrets.AWS_ROLE_ARN }}
 
   build-noble:
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        flavor: [r-session-complete, content-base]
     permissions:
       contents: write
       id-token: write
@@ -47,11 +56,16 @@ jobs:
         uses: ./.github/actions/singularity
         with:
           linux_distro: "noble"
+          flavor: ${{ matrix.flavor }}
           s3_bucket: ${{ secrets.AWS_S3_BUCKET }}
           aws_role_arn: ${{ secrets.AWS_ROLE_ARN }}
 
   build-resolute:
       runs-on: ubuntu-24.04
+      strategy:
+        fail-fast: false
+        matrix:
+          flavor: [r-session-complete, content-base]
       permissions:
         contents: write
         id-token: write
@@ -67,11 +81,16 @@ jobs:
           uses: ./.github/actions/singularity
           with:
             linux_distro: "resolute"
+            flavor: ${{ matrix.flavor }}
             s3_bucket: ${{ secrets.AWS_S3_BUCKET }}
             aws_role_arn: ${{ secrets.AWS_ROLE_ARN }}
 
   build-rockylinux8:
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        flavor: [r-session-complete, content-base]
     permissions:
       contents: write
       id-token: write
@@ -87,11 +106,16 @@ jobs:
         uses: ./.github/actions/singularity
         with:
           linux_distro: "rockylinux8"
+          flavor: ${{ matrix.flavor }}
           s3_bucket: ${{ secrets.AWS_S3_BUCKET }}
           aws_role_arn: ${{ secrets.AWS_ROLE_ARN }}
 
   build-rockylinux9:
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        flavor: [r-session-complete, content-base]
     permissions:
       contents: write
       id-token: write
@@ -107,11 +131,16 @@ jobs:
         uses: ./.github/actions/singularity
         with:
           linux_distro: "rockylinux9"
+          flavor: ${{ matrix.flavor }}
           s3_bucket: ${{ secrets.AWS_S3_BUCKET }}
           aws_role_arn: ${{ secrets.AWS_ROLE_ARN }}
 
   build-rockylinux10:
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        flavor: [r-session-complete, content-base]
     permissions:
       contents: write
       id-token: write
@@ -127,11 +156,16 @@ jobs:
         uses: ./.github/actions/singularity
         with:
           linux_distro: "rockylinux10"
+          flavor: ${{ matrix.flavor }}
           s3_bucket: ${{ secrets.AWS_S3_BUCKET }}
           aws_role_arn: ${{ secrets.AWS_ROLE_ARN }}
 
   build-rhel9:
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        flavor: [r-session-complete, content-base]
     permissions:
       contents: write
       id-token: write
@@ -147,6 +181,7 @@ jobs:
         uses: ./.github/actions/singularity
         with:
           linux_distro: "rhel9"
+          flavor: ${{ matrix.flavor }}
           rh_user_name: ${{ secrets.RH_USER_NAME }}
           rh_user_pass: ${{ secrets.RH_USER_PASS }}
           s3_bucket: ${{ secrets.AWS_S3_BUCKET }}
@@ -154,6 +189,10 @@ jobs:
 
   build-rhel8:
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        flavor: [r-session-complete, content-base]
     permissions:
       contents: write
       id-token: write
@@ -169,6 +208,7 @@ jobs:
         uses: ./.github/actions/singularity
         with:
           linux_distro: "rhel8"
+          flavor: ${{ matrix.flavor }}
           rh_user_name: ${{ secrets.RH_USER_NAME }}
           rh_user_pass: ${{ secrets.RH_USER_PASS }}
           s3_bucket: ${{ secrets.AWS_S3_BUCKET }}
@@ -176,6 +216,10 @@ jobs:
 
   build-rhel10:
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        flavor: [r-session-complete, content-base]
     permissions:
       contents: write
       id-token: write
@@ -191,6 +235,7 @@ jobs:
         uses: ./.github/actions/singularity
         with:
           linux_distro: "rhel10"
+          flavor: ${{ matrix.flavor }}
           rh_user_name: ${{ secrets.RH_USER_NAME }}
           rh_user_pass: ${{ secrets.RH_USER_PASS }}
           s3_bucket: ${{ secrets.AWS_S3_BUCKET }}
