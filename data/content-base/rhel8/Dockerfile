@@ -100,7 +100,7 @@ INFOPATH=/opt/rh/gcc-toolset-13/root/usr/share/info:\${INFOPATH}" > /opt/R/${R_V
     export CXXFLAGS="-g -O2 -fpermissive" && \
     export CFLAGS="-g -O2" && \
     /opt/R/${R_VERSION}/bin/Rscript /run.R && \
-    rm -f /usr/local/bin/{R,Rscript}; \
+    rm -f /usr/local/bin/{R,Rscript} || exit 1; \
 done && \
 rm -f /run.R
 

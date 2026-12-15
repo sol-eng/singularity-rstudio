@@ -60,7 +60,7 @@ RUN for R_VERSION in ${R_VERSION_LIST}; \
         /opt/R/${R_VERSION}/bin/R CMD javareconf && \
 	    echo $JAVA_HOME/lib/server > /etc/ld.so.conf.d/java.conf && \
         # Need to make sure R is in PATH so that pak can run R as a subprocess
-        PATH=/opt/R/${R_VERSION}/bin:$PATH /opt/R/${R_VERSION}/bin/Rscript /run.R; \
+        PATH=/opt/R/${R_VERSION}/bin:$PATH /opt/R/${R_VERSION}/bin/Rscript /run.R || exit 1; \
     done && \
     rm -f /run.R 
 

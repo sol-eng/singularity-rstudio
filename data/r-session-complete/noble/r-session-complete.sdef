@@ -55,7 +55,7 @@ From: ubuntu:noble
     do
         curl -O https://cdn.rstudio.com/r/ubuntu-2404/pkgs/r-${R_VERSION}_1_amd64.deb && \
         DEBIAN_FRONTEND=noninteractive gdebi -n r-${R_VERSION}_1_amd64.deb && \
-        rm -f r-${R_VERSION}_1_amd64.deb
+        rm -f r-${R_VERSION}_1_amd64.deb || exit 1
 
         # Reconfigure R for Java (optional) 
         export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64
@@ -64,7 +64,7 @@ From: ubuntu:noble
 
         # Need to make sure R is in PATH so that pak can run R as a subprocess
 
-        PATH=/opt/R/${R_VERSION}/bin:$PATH /opt/R/${R_VERSION}/bin/Rscript /run.R
+        PATH=/opt/R/${R_VERSION}/bin:$PATH /opt/R/${R_VERSION}/bin/Rscript /run.R || exit 1
     done
     rm -f /run.R
 
